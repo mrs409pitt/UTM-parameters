@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UTM Generator | Pitt SHRS</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pitt-blue: #003594;
+            --pitt-gold: #FFB81C;
+            --pitt-blue-light: #1e4fa3;
+            --pitt-blue-dark: #002266;
+            --surface: #f8fafc;
+            --surface-elevated: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --success: #059669;
+            --success-bg: #d1fae5;
+            --error: #dc2626;
+            --error-bg: #fee2e2;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--surface); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+        .header { background: linear-gradient(135deg, var(--pitt-blue) 0%, var(--pitt-blue-dark) 100%); position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0, 53, 148, 0.15); }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+        .logo-section { display: flex; align-items: center; gap: 1rem; }
+        .logo-icon { width: 48px; height: 48px; background: var(--pitt-gold); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--pitt-blue); font-size: 1.25rem; }
+        .logo-text h1 { color: white; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+        .logo-text span { color: var(--pitt-gold); font-size: 0.875rem; font-weight: 500; opacity: 0.9; }
+        .header-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+        .header-link { color: var(--pitt-gold); text-decoration: none; font-size: 0.875rem; font-weight: 500; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.2s; border: 1px solid rgba(255, 184, 28, 0.3); cursor: pointer; background: none; }
+        .header-link:hover { background: rgba(255, 184, 28, 0.15); border-color: var(--pitt-gold); }
+        .record-count { font-size: 0.75rem; color: rgba(255,184,28,0.7); }
+        .record-count strong { color: var(--pitt-gold); font-weight: 700; }
+        .tab-nav { background: var(--surface-elevated); border-bottom: 1px solid var(--border); padding: 0 2rem; }
+        .tab-nav-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 0; }
+        .tab-btn { padding: 1rem 1.5rem; border: none; background: none; font-family: inherit; font-size: 0.9375rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; position: relative; transition: all 0.2s; }
+        .tab-btn:hover { color: var(--pitt-blue); background: rgba(0, 53, 148, 0.04); }
+        .tab-btn.active { color: var(--pitt-blue); font-weight: 600; }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--pitt-gold); border-radius: 3px 3px 0 0; }
+        .tab-badge { background: var(--pitt-blue); color: white; font-size: 0.6875rem; padding: 0.125rem 0.5rem; border-radius: 10px; margin-left: 0.5rem; font-weight: 600; }
+        .main-content { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .generator-card { background: var(--surface-elevated); border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 20px rgba(0,0,0,0.03); border: 1px solid var(--border); overflow: hidden; }
+        .card-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); background: linear-gradient(to bottom, rgba(0,53,148,0.02), transparent); }
+        .card-header h2 { font-size: 1.125rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem; }
+        .card-header p { font-size: 0.875rem; color: var(--text-secondary); }
+        .card-body { padding: 2rem; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-label { font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 0.375rem; }
+        .required-badge { color: var(--error); font-size: 0.75rem; }
+        .form-hint { font-size: 0.75rem; color: var(--text-muted); font-weight: 400; }
+        .form-input, .form-select { padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: 10px; font-family: inherit; font-size: 0.9375rem; color: var(--text-primary); background: var(--surface-elevated); transition: all 0.2s; width: 100%; }
+        .form-input:focus, .form-select:focus { outline: none; border-color: var(--pitt-blue); box-shadow: 0 0 0 3px rgba(0,53,148,0.1); }
+        .form-input::placeholder { color: var(--text-muted); }
+        .form-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; padding-right: 2.5rem; }
+        .url-input-section { background: linear-gradient(135deg, rgba(0,53,148,0.03) 0%, rgba(255,184,28,0.03) 100%); border: 1.5px dashed var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem; }
+        .url-input-header { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 1rem; }
+        .url-icon { width: 32px; height: 32px; background: var(--pitt-blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .url-icon svg { width: 18px; height: 18px; color: white; }
+        .url-input-title { font-weight: 600; color: var(--text-primary); }
+        .url-input { padding: 1rem 1.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.875rem; }
+        .url-warning { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem 1rem; background: var(--warning-bg); border-radius: 8px; font-size: 0.8125rem; color: var(--warning); }
+        .url-warning svg { flex-shrink: 0; margin-top: 0.125rem; }
+        .output-section { background: var(--surface); border-radius: 12px; padding: 1.5rem; border: 1px solid var(--border); }
+        .output-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .output-label { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem; }
+        .output-status { display: flex; align-items: center; gap: 0.375rem; font-size: 0.75rem; font-weight: 500; padding: 0.25rem 0.625rem; border-radius: 6px; }
+        .output-status.success { background: var(--success-bg); color: var(--success); }
+        .output-status.error { background: var(--error-bg); color: var(--error); }
+        .output-status.waiting { background: var(--surface); color: var(--text-muted); border: 1px solid var(--border); }
+        .output-box { background: var(--surface-elevated); border: 1.5px solid var(--border); border-radius: 10px; padding: 1rem 1.25rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; word-break: break-all; min-height: 60px; color: var(--text-primary); line-height: 1.7; position: relative; }
+        .output-box.has-error { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+        .output-box.has-url { border-color: var(--success); background: rgba(5,150,105,0.04); }
+        .output-placeholder { color: var(--text-muted); font-style: italic; }
+        .button-group { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.875rem 1.5rem; border-radius: 10px; font-family: inherit; font-size: 0.9375rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .btn-primary { background: var(--pitt-blue); color: white; }
+        .btn-primary:hover { background: var(--pitt-blue-light); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,53,148,0.25); }
+        .btn-secondary { background: var(--surface); color: var(--text-primary); border: 1.5px solid var(--border); }
+        .btn-secondary:hover { background: var(--surface-elevated); border-color: var(--text-muted); }
+        .btn-gold { background: var(--pitt-gold); color: var(--pitt-blue-dark); }
+        .btn-gold:hover { background: #e5a518; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255,184,28,0.35); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+        .btn.copied { background: var(--success) !important; color: white !important; }
+        .btn-sm { padding: 0.625rem 1.25rem; font-size: 0.8125rem; border-radius: 8px; }
+        .info-section { margin-top: 2rem; }
+        .info-card { background: var(--surface-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+        .info-card-header { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 0.75rem; }
+        .info-card-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; }
+        .info-card-icon.blue { background: rgba(0,53,148,0.1); color: var(--pitt-blue); }
+        .info-card-icon.gold { background: rgba(255,184,28,0.2); color: var(--pitt-blue-dark); }
+        .info-card-title { font-weight: 600; font-size: 0.9375rem; color: var(--text-primary); }
+        .info-card-content { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.6; }
+        .info-card-content code { background: var(--surface); padding: 0.125rem 0.375rem; border-radius: 4px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--pitt-blue); }
+        .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--text-primary); color: white; padding: 1rem 1.5rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 500; display: flex; align-items: center; gap: 0.75rem; box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: translateY(120%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); z-index: 1000; }
+        .toast.show { transform: translateY(0); }
+        .toast.success { background: var(--success); }
+        .toast svg { flex-shrink: 0; }
+
+        /* Bulk generator */
+        .bulk-row { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+        .bulk-row-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .bulk-row-label { font-size: 0.8125rem; font-weight: 600; color: var(--pitt-blue); display: flex; align-items: center; gap: 0.5rem; }
+        .bulk-row-num { background: var(--pitt-blue); color: white; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.6875rem; font-weight: 700; }
+        .bulk-row-remove { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 0.25rem; border-radius: 6px; transition: all 0.2s; display: flex; align-items: center; }
+        .bulk-row-remove:hover { color: var(--error); background: var(--error-bg); }
+        .bulk-row-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .bulk-row-fields .full-width { grid-column: 1 / -1; }
+        .bulk-controls { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; align-items: center; }
+        .bulk-output-item { background: var(--surface-elevated); border: 1.5px solid var(--success); border-radius: 10px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; word-break: break-all; line-height: 1.6; display: flex; align-items: flex-start; gap: 0.75rem; }
+        .bulk-output-item .bulk-item-num { background: var(--success); color: white; width: 20px; height: 20px; min-width: 20px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.625rem; font-weight: 700; margin-top: 2px; }
+        .bulk-output-item.has-error { border-color: var(--error); background: var(--error-bg); color: var(--error); }
+        .bulk-output-item.has-error .bulk-item-num { background: var(--error); }
+
+        /* History */
+        .history-table-wrapper { overflow-x: auto; border-radius: 0 0 16px 16px; }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+        .history-table th { background: var(--pitt-blue); color: white; padding: 0.75rem 1rem; text-align: left; font-weight: 600; white-space: nowrap; }
+        .history-table td { padding: 0.625rem 1rem; border-bottom: 1px solid var(--border); max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .history-table tr:nth-child(even) { background: rgba(0,53,148,0.02); }
+        .history-table tr:hover { background: rgba(0,53,148,0.05); }
+        .history-empty { text-align: center; padding: 3rem 2rem; color: var(--text-muted); }
+        .history-empty svg { margin-bottom: 1rem; opacity: 0.4; }
+        .history-empty p { font-size: 0.875rem; }
+        .card-header-flex { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+
+        @media (max-width: 768px) {
+            .header-content { padding: 1rem; flex-direction: column; gap: 1rem; text-align: center; }
+            .header-actions { justify-content: center; }
+            .tab-nav { padding: 0 1rem; overflow-x: auto; }
+            .tab-nav-inner { min-width: max-content; }
+            .tab-btn { padding: 0.875rem 1rem; font-size: 0.875rem; }
+            .main-content { padding: 1rem; }
+            .card-body { padding: 1.25rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .button-group { flex-direction: column; }
+            .btn { width: 100%; }
+            .bulk-row-fields { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo-icon">UTM</div>
+                <div class="logo-text">
+                    <h1>UTM Generator</h1>
+                    <span>School of Health and Rehabilitation Sciences</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="header-link" id="export-csv-header" title="Export all saved records as CSV">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Export CSV
+                    <span class="record-count">(<strong id="record-count-display">0</strong> records)</span>
+                </button>
+                <a href="https://docs.google.com/document/d/your-utm-guide" target="_blank" class="header-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    Review UTM Guide
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tab-nav">
+        <div class="tab-nav-inner">
+            <button class="tab-btn active" data-tab="es">Enrollment Specialist <span class="tab-badge">ES</span></button>
+            <button class="tab-btn" data-tab="marketing">Marketing</button>
+            <button class="tab-btn" data-tab="organic">Organic Social</button>
+            <button class="tab-btn" data-tab="bulk">Bulk Generator <span class="tab-badge">2-10</span></button>
+            <button class="tab-btn" data-tab="history">History <span class="tab-badge" id="history-badge">0</span></button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+
+        <div class="tab-panel active" id="es-panel">
+            <div class="generator-card">
+                <div class="card-header">
+                    <h2>Enrollment Specialist UTM Generator</h2>
+                    <p>Generate tracking URLs for Salesforce and Outlook communications</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Source <span class="required-badge">*</span></label>
+                            <select class="form-select" id="es-source">
+                                <option value="">Select source...</option>
+                                <option value="salesforce">salesforce</option>
+                                <option value="outlook">outlook</option>
+                                <option value="infosessionfollow-up">infosessionfollow-up</option>
+                                <option value="mogli">mogli</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Medium <span class="required-badge">*</span></label>
+                            <select class="form-select" id="es-medium">
+                                <option value="">Select medium...</option>
+                                <option value="email">email</option>
+                                <option value="text">text</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Your Name <span class="required-badge">*</span></label>
+                            <select class="form-select" id="es-name">
+                                <option value="">Select name...</option>
+                                <option value="Haley">Haley</option>
+                                <option value="Shannon">Shannon</option>
+                                <option value="Delaney">Delaney</option>
+                                <option value="Noah">Noah</option>
+                                <option value="Alice">Alice</option>
+                                <option value="Taylor">Taylor</option>
+                                <option value="Marc">Marc</option>
+                                <option value="Madison">Madison</option>
+                                <option value="Kelsey">Kelsey</option>
+                                <option value="Nicole">Nicole</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fiscal Year <span class="required-badge">*</span></label>
+                            <select class="form-select" id="es-fy">
+                                <option value="">Select year...</option>
+                                <option value="FY25">FY25</option>
+                                <option value="FY26">FY26</option>
+                                <option value="FY27" selected>FY27</option>
+                                <option value="FY28">FY28</option>
+                                <option value="FY29">FY29</option>
+                                <option value="FY30">FY30</option>
+                                <option value="NA">NA</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Program <span class="required-badge">*</span></label>
+                            <select class="form-select" id="es-program">
+                                <option value="">Select program...</option>
+                                <option value="at-ms">at-ms (Athletic Training)</option>
+                                <option value="audio-aud">audio-aud (Audiology)</option>
+                                <option value="cmhc-ms">cmhc-ms (Clinical Mental Health Counseling)</option>
+                                <option value="csd-ba">csd-ba (Communication Science BA)</option>
+                                <option value="csd-pb">csd-pb (Communication Science Post Bacc)</option>
+                                <option value="csd-phd">csd-phd (Communication Science PhD)</option>
+                                <option value="dc">dc (Doctor of Chiropractic)</option>
+                                <option value="dmsc">dmsc (Doctor of Medical Science)</option>
+                                <option value="dn">dn (Dietitian Nutritionist - All Entry)</option>
+                                <option value="dn-acc">dn-acc (Dietitian Nutritionist)</option>
+                                <option value="dn-dpd">dn-dpd (Dietitian Nutritionist - DPD)</option>
+                                <option value="dn-pb">dn-pb (Dietitian Nutritionist - Post Bacc)</option>
+                                <option value="dpt">dpt (Doctor of Physical Therapy)</option>
+                                <option value="dpt-phd">dpt-phd (DPT-Bioengineering)</option>
+                                <option value="em-bs">em-bs (Emergency Medicine - Junior Entry)</option>
+                                <option value="em-bs-h">em-bs-h (Emergency Medicine - Senior Entry)</option>
+                                <option value="hi-bs">hi-bs (Health Informatics BS)</option>
+                                <option value="hi-cert-cmp">hi-cert-cmp (HI Certificate On-Campus)</option>
+                                <option value="hi-cert-onl">hi-cert-onl (HI Certificate Online)</option>
+                                <option value="hi-ms">hi-ms (Health Informatics - All Options)</option>
+                                <option value="hi-ms-cmp">hi-ms-cmp (Health Informatics - On-Campus)</option>
+                                <option value="hi-ms-onl">hi-ms-onl (Health Informatics - Online)</option>
+                                <option value="iecp-acg">iecp-acg (OT CScD Advanced Certificate)</option>
+                                <option value="mrt">mrt (Master of Rehabilitation Technology)</option>
+                                <option value="mspt">mspt (Master of Science in PT)</option>
+                                <option value="ns-bs">ns-bs (Nutrition Science)</option>
+                                <option value="ot-cscd">ot-cscd (Doctor of Clinical Science in OT)</option>
+                                <option value="otd">otd (Doctor of Occupational Therapy)</option>
+                                <option value="ot-ms">ot-ms (Master of Science in OT)</option>
+                                <option value="pa-ms-hybrid">pa-ms-hybrid (PAS Hybrid)</option>
+                                <option value="pa-ms-oncampus">pa-ms-oncampus (PAS On-Campus)</option>
+                                <option value="po-ms">po-ms (Prosthetics and Orthotics)</option>
+                                <option value="rs-bs">rs-bs (Rehab Science BS)</option>
+                                <option value="rs-phd">rs-phd (Rehab Science PhD)</option>
+                                <option value="slp">slp (Speech Language Pathology)</option>
+                                <option value="ss-ms">ss-ms (Sports Science)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="url-input-section">
+                        <div class="url-input-header">
+                            <div class="url-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></div>
+                            <span class="url-input-title">Destination URL</span>
+                        </div>
+                        <div class="url-input-wrapper">
+                            <input type="url" class="form-input url-input" id="es-url" placeholder="https://www.shrs.pitt.edu/..." />
+                        </div>
+                        <div class="url-warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>Make sure there are no existing parameters (?) or spaces in your URL. PDFs cannot be tracked.</span></div>
+                    </div>
+
+                    <div class="output-section">
+                        <div class="output-header">
+                            <span class="output-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg> Generated Tracking URL</span>
+                            <span class="output-status waiting" id="es-status"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg> Waiting for input</span>
+                        </div>
+                        <div class="output-box" id="es-output"><span class="output-placeholder">Your tracking URL will appear here...</span></div>
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="es-copy" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy to Clipboard</button>
+                            <button class="btn btn-secondary" id="es-clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Clear All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="info-section">
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <div class="info-card-icon blue"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></div>
+                        <span class="info-card-title">ES Campaign Format</span>
+                    </div>
+                    <div class="info-card-content">Your campaign name will be formatted as: <code>ES-Comms-[Name]-[FY]</code></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="marketing-panel">
+            <div class="generator-card">
+                <div class="card-header">
+                    <h2>Marketing UTM Generator</h2>
+                    <p>Generate tracking URLs for marketing campaigns across channels</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Source <span class="required-badge">*</span></label>
+                            <select class="form-select" id="mkt-source">
+                                <option value="">Select source...</option>
+                                <option value="email">email</option>
+                                <option value="facebook">facebook</option>
+                                <option value="faculty">faculty</option>
+                                <option value="flier">flier</option>
+                                <option value="google">google</option>
+                                <option value="instagram">instagram</option>
+                                <option value="linkedin">linkedin</option>
+                                <option value="marketingcloud">marketingcloud</option>
+                                <option value="meta">meta</option>
+                                <option value="pinterest">pinterest</option>
+                                <option value="spotify">spotify</option>
+                                <option value="tiktok">tiktok</option>
+                                <option value="twitter">twitter</option>
+                                <option value="upmc_engage">upmc_engage</option>
+                                <option value="youtube">youtube</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Medium <span class="required-badge">*</span></label>
+                            <select class="form-select" id="mkt-medium">
+                                <option value="">Select medium...</option>
+                                <option value="campaign_monitor">campaign_monitor</option>
+                                <option value="cpc">cpc</option>
+                                <option value="digital_screen">digital_screen</option>
+                                <option value="direct_mail">direct_mail</option>
+                                <option value="display">display</option>
+                                <option value="email">email</option>
+                                <option value="offline">offline</option>
+                                <option value="outlook">outlook</option>
+                                <option value="paid_audio">paid_audio</option>
+                                <option value="paid_social">paid_social</option>
+                                <option value="paid_video">paid_video</option>
+                                <option value="share">share</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Campaign Name <span class="required-badge">*</span> <span class="form-hint">(no spaces, use dashes)</span></label>
+                            <input type="text" class="form-input" id="mkt-campaign" placeholder="e.g., MRT-TOM-2026" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Content <span class="form-hint">(optional)</span></label>
+                            <input type="text" class="form-input" id="mkt-content" placeholder="e.g., link, button, banner" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Program <span class="form-hint">(optional)</span></label>
+                            <select class="form-select" id="mkt-program">
+                                <option value="">Select program...</option>
+                                <option value="at-ms">at-ms (Athletic Training)</option>
+                                <option value="audio-aud">audio-aud (Audiology)</option>
+                                <option value="cmhc-ms">cmhc-ms (Clinical Mental Health Counseling)</option>
+                                <option value="csd-ba">csd-ba (Communication Science BA)</option>
+                                <option value="csd-phd">csd-phd (Communication Science PhD)</option>
+                                <option value="dc">dc (Doctor of Chiropractic)</option>
+                                <option value="dmsc">dmsc (Doctor of Medical Science)</option>
+                                <option value="dn">dn (Dietitian Nutritionist)</option>
+                                <option value="dpt">dpt (Doctor of Physical Therapy)</option>
+                                <option value="dpt-phd">dpt-phd (DPT-Bioengineering)</option>
+                                <option value="em-bs">em-bs (Emergency Medicine - Junior Entry)</option>
+                                <option value="em-bs-h">em-bs-h (Emergency Medicine - Senior Entry)</option>
+                                <option value="hi-bs">hi-bs (Health Informatics BS)</option>
+                                <option value="hi-ms">hi-ms (Health Informatics MS)</option>
+                                <option value="mrt">mrt (Master of Rehabilitation Technology)</option>
+                                <option value="mspt">mspt (Master of Science in PT)</option>
+                                <option value="ns-bs">ns-bs (Nutrition Science)</option>
+                                <option value="ot-cscd">ot-cscd (Doctor of Clinical Science in OT)</option>
+                                <option value="otd">otd (Doctor of Occupational Therapy)</option>
+                                <option value="ot-ms">ot-ms (Master of Science in OT)</option>
+                                <option value="pa-ms-hybrid">pa-ms-hybrid (PAS Hybrid)</option>
+                                <option value="pa-ms-oncampus">pa-ms-oncampus (PAS On-Campus)</option>
+                                <option value="po-ms">po-ms (Prosthetics and Orthotics)</option>
+                                <option value="rs-bs">rs-bs (Rehab Science BS)</option>
+                                <option value="rs-phd">rs-phd (Rehab Science PhD)</option>
+                                <option value="slp">slp (Speech Language Pathology)</option>
+                                <option value="ss-ms">ss-ms (Sports Science)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Your Name <span class="required-badge">*</span></label>
+                            <select class="form-select" id="mkt-name">
+                                <option value="">Select name...</option>
+                                <option value="Alex">Alex</option>
+                                <option value="Alyssa">Alyssa</option>
+                                <option value="Caitlin">Caitlin</option>
+                                <option value="Desiray">Desiray</option>
+                                <option value="Faith">Faith</option>
+                                <option value="Jill">Jill</option>
+                                <option value="Josh">Josh</option>
+                                <option value="Lindsey">Lindsey</option>
+                                <option value="Megan">Megan</option>
+                                <option value="Melissa">Melissa</option>
+                                <option value="Nicole">Nicole</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="url-input-section">
+                        <div class="url-input-header">
+                            <div class="url-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></div>
+                            <span class="url-input-title">Destination URL</span>
+                        </div>
+                        <div class="url-input-wrapper">
+                            <input type="url" class="form-input url-input" id="mkt-url" placeholder="https://www.shrs.pitt.edu/..." />
+                        </div>
+                        <div class="url-warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>Make sure there are no existing parameters (?) or spaces in your URL. PDFs cannot be tracked.</span></div>
+                    </div>
+
+                    <div class="output-section">
+                        <div class="output-header">
+                            <span class="output-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg> Generated Tracking URL</span>
+                            <span class="output-status waiting" id="mkt-status"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg> Waiting for input</span>
+                        </div>
+                        <div class="output-box" id="mkt-output"><span class="output-placeholder">Your tracking URL will appear here...</span></div>
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="mkt-copy" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy to Clipboard</button>
+                            <button class="btn btn-secondary" id="mkt-clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Clear All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="organic-panel">
+            <div class="generator-card">
+                <div class="card-header">
+                    <h2>Organic Social UTM Generator</h2>
+                    <p>Generate tracking URLs for organic social media posts</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Post Name <span class="required-badge">*</span> <span class="form-hint">(no spaces, use dashes)</span></label>
+                            <input type="text" class="form-input" id="org-postname" placeholder="e.g., event-reminder" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Creative Type <span class="required-badge">*</span></label>
+                            <select class="form-select" id="org-content">
+                                <option value="">Select type...</option>
+                                <option value="audio">audio</option>
+                                <option value="carousel">carousel</option>
+                                <option value="image">image</option>
+                                <option value="stories">stories</option>
+                                <option value="video">video</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Program <span class="form-hint">(optional)</span></label>
+                            <select class="form-select" id="org-program">
+                                <option value="">Select program...</option>
+                                <option value="at-ms">at-ms (Athletic Training)</option>
+                                <option value="audio-aud">audio-aud (Audiology)</option>
+                                <option value="cmhc-ms">cmhc-ms (Clinical Mental Health Counseling)</option>
+                                <option value="csd-ba">csd-ba (Communication Science BA)</option>
+                                <option value="csd-phd">csd-phd (Communication Science PhD)</option>
+                                <option value="dc">dc (Doctor of Chiropractic)</option>
+                                <option value="dmsc">dmsc (Doctor of Medical Science)</option>
+                                <option value="dn">dn (Dietitian Nutritionist)</option>
+                                <option value="dpt">dpt (Doctor of Physical Therapy)</option>
+                                <option value="dpt-phd">dpt-phd (DPT-Bioengineering)</option>
+                                <option value="em-bs">em-bs (Emergency Medicine - Junior Entry)</option>
+                                <option value="em-bs-h">em-bs-h (Emergency Medicine - Senior Entry)</option>
+                                <option value="hi-bs">hi-bs (Health Informatics BS)</option>
+                                <option value="hi-ms">hi-ms (Health Informatics MS)</option>
+                                <option value="hi-ms-onl">hi-ms-onl (Health Informatics - Online)</option>
+                                <option value="mrt">mrt (Master of Rehabilitation Technology)</option>
+                                <option value="mspt">mspt (Master of Science in PT)</option>
+                                <option value="ns-bs">ns-bs (Nutrition Science)</option>
+                                <option value="ot-cscd">ot-cscd (Doctor of Clinical Science in OT)</option>
+                                <option value="ot-ms">ot-ms (Master of Science in OT)</option>
+                                <option value="otd">otd (Doctor of Occupational Therapy)</option>
+                                <option value="pa-ms-hybrid">pa-ms-hybrid (PAS Hybrid)</option>
+                                <option value="pa-ms-oncampus">pa-ms-oncampus (PAS On-Campus)</option>
+                                <option value="po-ms">po-ms (Prosthetics and Orthotics)</option>
+                                <option value="rs-bs">rs-bs (Rehab Science BS)</option>
+                                <option value="rs-phd">rs-phd (Rehab Science PhD)</option>
+                                <option value="slp">slp (Speech Language Pathology)</option>
+                                <option value="ss-ms">ss-ms (Sports Science)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Your Name <span class="required-badge">*</span></label>
+                            <select class="form-select" id="org-name">
+                                <option value="">Select name...</option>
+                                <option value="Alex">Alex</option>
+                                <option value="Alyssa">Alyssa</option>
+                                <option value="Caitlin">Caitlin</option>
+                                <option value="Desiray">Desiray</option>
+                                <option value="Faith">Faith</option>
+                                <option value="Jill">Jill</option>
+                                <option value="Josh">Josh</option>
+                                <option value="Lindsey">Lindsey</option>
+                                <option value="Megan">Megan</option>
+                                <option value="Melissa">Melissa</option>
+                                <option value="Nicole">Nicole</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="url-input-section">
+                        <div class="url-input-header">
+                            <div class="url-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></div>
+                            <span class="url-input-title">Destination URL</span>
+                        </div>
+                        <div class="url-input-wrapper">
+                            <input type="url" class="form-input url-input" id="org-url" placeholder="https://www.shrs.pitt.edu/..." />
+                        </div>
+                        <div class="url-warning"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>Make sure there are no existing parameters (?) or spaces in your URL. PDFs cannot be tracked.</span></div>
+                    </div>
+
+                    <div class="output-section">
+                        <div class="output-header">
+                            <span class="output-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg> Generated Tracking URL</span>
+                            <span class="output-status waiting" id="org-status"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg> Waiting for input</span>
+                        </div>
+                        <div class="output-box" id="org-output"><span class="output-placeholder">Your tracking URL will appear here...</span></div>
+                        <div class="button-group">
+                            <button class="btn btn-primary" id="org-copy" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy to Clipboard</button>
+                            <button class="btn btn-secondary" id="org-clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Clear All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="bulk-panel">
+            <div class="generator-card">
+                <div class="card-header">
+                    <h2>Bulk UTM Generator</h2>
+                    <p>Generate 2&ndash;10 marketing tracking URLs at once. Set shared fields above, then customize each row.</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Source <span class="required-badge">*</span></label>
+                            <select class="form-select" id="bulk-source">
+                                <option value="">Select source...</option>
+                                <option value="email">email</option>
+                                <option value="facebook">facebook</option>
+                                <option value="faculty">faculty</option>
+                                <option value="flier">flier</option>
+                                <option value="google">google</option>
+                                <option value="instagram">instagram</option>
+                                <option value="linkedin">linkedin</option>
+                                <option value="marketingcloud">marketingcloud</option>
+                                <option value="meta">meta</option>
+                                <option value="pinterest">pinterest</option>
+                                <option value="spotify">spotify</option>
+                                <option value="tiktok">tiktok</option>
+                                <option value="twitter">twitter</option>
+                                <option value="upmc_engage">upmc_engage</option>
+                                <option value="youtube">youtube</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Medium <span class="required-badge">*</span></label>
+                            <select class="form-select" id="bulk-medium">
+                                <option value="">Select medium...</option>
+                                <option value="campaign_monitor">campaign_monitor</option>
+                                <option value="cpc">cpc</option>
+                                <option value="digital_screen">digital_screen</option>
+                                <option value="direct_mail">direct_mail</option>
+                                <option value="display">display</option>
+                                <option value="email">email</option>
+                                <option value="offline">offline</option>
+                                <option value="outlook">outlook</option>
+                                <option value="paid_audio">paid_audio</option>
+                                <option value="paid_social">paid_social</option>
+                                <option value="paid_video">paid_video</option>
+                                <option value="share">share</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Your Name <span class="required-badge">*</span></label>
+                            <select class="form-select" id="bulk-name">
+                                <option value="">Select name...</option>
+                                <option value="Alex">Alex</option>
+                                <option value="Alyssa">Alyssa</option>
+                                <option value="Caitlin">Caitlin</option>
+                                <option value="Desiray">Desiray</option>
+                                <option value="Faith">Faith</option>
+                                <option value="Jill">Jill</option>
+                                <option value="Josh">Josh</option>
+                                <option value="Lindsey">Lindsey</option>
+                                <option value="Megan">Megan</option>
+                                <option value="Melissa">Melissa</option>
+                                <option value="Nicole">Nicole</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="bulk-controls">
+                        <button class="btn btn-primary btn-sm" id="bulk-add-row">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            Add URL Row
+                        </button>
+                        <span style="font-size:0.8125rem;color:var(--text-muted);" id="bulk-row-count">2 of 10 rows</span>
+                    </div>
+
+                    <div id="bulk-rows-container"></div>
+
+                    <div class="output-section" style="margin-top:1.5rem;">
+                        <div class="output-header">
+                            <span class="output-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg> Generated URLs</span>
+                        </div>
+                        <div id="bulk-output">
+                            <div class="output-box"><span class="output-placeholder">Fill in the shared fields and URL rows, then click Generate All...</span></div>
+                        </div>
+                        <div class="button-group">
+                            <button class="btn btn-gold" id="bulk-generate">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                Generate All
+                            </button>
+                            <button class="btn btn-primary" id="bulk-copy-all" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy All URLs</button>
+                            <button class="btn btn-secondary" id="bulk-clear"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Clear All</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-panel" id="history-panel">
+            <div class="generator-card">
+                <div class="card-header card-header-flex">
+                    <div>
+                        <h2>URL Generation History</h2>
+                        <p>All generated URLs are logged here. Export as CSV anytime.</p>
+                    </div>
+                    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                        <button class="btn btn-gold btn-sm" id="history-export">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            Export CSV
+                        </button>
+                        <button class="btn btn-secondary btn-sm" id="history-clear"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h16"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg> Clear History</button>
+                    </div>
+                </div>
+                <div class="card-body" style="padding:0;">
+                    <div id="history-content"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        <span id="toast-message">Copied!</span>
+    </div>
+
+    <script>
+    // ==================== UTILITIES ====================
+    const hasExistingParams = url => url.includes('?');
+    const hasSpaces = str => str.includes(' ');
+    const isPdf = url => url.toLowerCase().endsWith('.pdf');
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        document.getElementById('toast-message').textContent = msg;
+        t.classList.add('show', 'success');
+        setTimeout(() => t.classList.remove('show', 'success'), 2500);
+    }
+
+    function updateStatus(el, type, text) {
+        el.className = `output-status ${type}`;
+        const icons = {
+            success: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>',
+            error: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>',
+            waiting: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle></svg>'
+        };
+        el.innerHTML = `${icons[type]||icons.waiting} ${text}`;
+    }
+
+    function validateUrl(url) {
+        if (!url) return { valid: false, error: null };
+        if (hasExistingParams(url)) return { valid: false, error: 'ERROR: URL CONTAINS PARAMETERS' };
+        if (hasSpaces(url)) return { valid: false, error: 'ERROR: URL CONTAINS SPACE' };
+        if (isPdf(url)) return { valid: false, error: 'ERROR: PDF URLs cannot be tracked' };
+        return { valid: true };
+    }
+
+    function copyBtnReset(btn) {
+        btn.classList.add('copied');
+        btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+        setTimeout(() => {
+            btn.classList.remove('copied');
+            btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy to Clipboard';
+        }, 2000);
+    }
+
+    // ==================== RECORD LOGGING ====================
+    const STORAGE_KEY = 'utm_generator_records';
+    function getRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+
+    function saveRecord(rec) {
+        const records = getRecords();
+        records.push({
+            timestamp: new Date().toISOString(),
+            generator_type: rec.type || '',
+            created_by: rec.name || '',
+            destination_url: rec.url || '',
+            full_utm_url: rec.fullUrl || '',
+            utm_source: rec.source || '',
+            utm_medium: rec.medium || '',
+            utm_campaign: rec.campaign || '',
+            utm_content: rec.content || '',
+            utm_program: rec.program || ''
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        updateRecordCounts();
+    }
+
+    function updateRecordCounts() {
+        const c = getRecords().length;
+        document.getElementById('record-count-display').textContent = c;
+        document.getElementById('history-badge').textContent = c;
+    }
+
+    function exportCSV() {
+        const records = getRecords();
+        if (!records.length) { showToast('No records to export'); return; }
+        const headers = ['timestamp','generator_type','created_by','destination_url','full_utm_url','utm_source','utm_medium','utm_campaign','utm_content','utm_program'];
+        const rows = [headers.join(',')];
+        records.forEach(r => rows.push(headers.map(h => `"${(r[h]||'').replace(/"/g,'""')}"`).join(',')));
+        const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `utm-records-${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast(`Exported ${records.length} records as CSV`);
+    }
+
+    function renderHistory() {
+        const records = getRecords();
+        const el = document.getElementById('history-content');
+        if (!records.length) {
+            el.innerHTML = '<div class="history-empty"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg><p>No URLs generated yet. Records will appear here as you create them.</p></div>';
+            return;
+        }
+        const rev = [...records].reverse();
+        el.innerHTML = `<div class="history-table-wrapper"><table class="history-table"><thead><tr><th>Date</th><th>Type</th><th>By</th><th>Source</th><th>Medium</th><th>Campaign</th><th>Full URL</th></tr></thead><tbody>${rev.map(r=>`<tr><td>${new Date(r.timestamp).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})}</td><td>${r.generator_type}</td><td>${r.created_by}</td><td>${r.utm_source}</td><td>${r.utm_medium}</td><td>${r.utm_campaign}</td><td title="${r.full_utm_url}">${r.full_utm_url}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(`${btn.dataset.tab}-panel`).classList.add('active');
+            if (btn.dataset.tab === 'history') renderHistory();
+        });
+    });
+
+    // ==================== ES GENERATOR ====================
+    (function() {
+        const els = { source: document.getElementById('es-source'), medium: document.getElementById('es-medium'), name: document.getElementById('es-name'), fy: document.getElementById('es-fy'), program: document.getElementById('es-program'), url: document.getElementById('es-url') };
+        const output = document.getElementById('es-output'), status = document.getElementById('es-status'), copyBtn = document.getElementById('es-copy'), clearBtn = document.getElementById('es-clear');
+
+        function generate() {
+            const url = els.url.value.trim(), source = els.source.value, medium = els.medium.value, name = els.name.value, fy = els.fy.value, program = els.program.value;
+            if (!url) { output.innerHTML = '<span class="output-placeholder">Your tracking URL will appear here...</span>'; output.className = 'output-box'; updateStatus(status,'waiting','Waiting for input'); copyBtn.disabled = true; return; }
+            const vc = validateUrl(url);
+            if (!vc.valid && vc.error) { output.textContent = vc.error; output.className = 'output-box has-error'; updateStatus(status,'error','Invalid URL'); copyBtn.disabled = true; return; }
+            if (!source||!medium||!name||!fy||!program) { output.innerHTML = '<span class="output-placeholder">Please fill in all required fields...</span>'; output.className = 'output-box'; updateStatus(status,'waiting','Missing fields'); copyBtn.disabled = true; return; }
+            const campaign = `ES-Comms-${name}-${fy}`;
+            const fullUrl = `${url}?utm_source=${source}&utm_medium=${medium}&utm_campaign=${campaign}&utm_program=${program}`;
+            output.textContent = fullUrl; output.className = 'output-box has-url'; updateStatus(status,'success','Ready to copy'); copyBtn.disabled = false;
+            saveRecord({ type:'ES', name, url, fullUrl, source, medium, campaign, content:'', program });
+        }
+
+        Object.values(els).forEach(e => { e.addEventListener('input', generate); e.addEventListener('change', generate); });
+        copyBtn.addEventListener('click', () => { navigator.clipboard.writeText(output.textContent).then(() => { showToast('URL copied!'); copyBtnReset(copyBtn); }); });
+        clearBtn.addEventListener('click', () => { Object.values(els).forEach(e => { if(e.id==='es-fy') e.value='FY27'; else e.value=''; }); generate(); });
+    })();
+
+    // ==================== MARKETING GENERATOR ====================
+    (function() {
+        const els = { source: document.getElementById('mkt-source'), medium: document.getElementById('mkt-medium'), campaign: document.getElementById('mkt-campaign'), content: document.getElementById('mkt-content'), program: document.getElementById('mkt-program'), name: document.getElementById('mkt-name'), url: document.getElementById('mkt-url') };
+        const output = document.getElementById('mkt-output'), status = document.getElementById('mkt-status'), copyBtn = document.getElementById('mkt-copy'), clearBtn = document.getElementById('mkt-clear');
+
+        function generate() {
+            const url = els.url.value.trim(), source = els.source.value, medium = els.medium.value, campaign = els.campaign.value.trim(), content = els.content.value.trim(), program = els.program.value, name = els.name.value;
+            if (!url) { output.innerHTML = '<span class="output-placeholder">Your tracking URL will appear here...</span>'; output.className = 'output-box'; updateStatus(status,'waiting','Waiting for input'); copyBtn.disabled = true; return; }
+            const vc = validateUrl(url);
+            if (!vc.valid && vc.error) { output.textContent = vc.error; output.className = 'output-box has-error'; updateStatus(status,'error','Invalid URL'); copyBtn.disabled = true; return; }
+            if (hasSpaces(campaign)) { output.textContent = 'ERROR: Campaign Name contains spaces. Use dashes (-)'; output.className = 'output-box has-error'; updateStatus(status,'error','Invalid campaign'); copyBtn.disabled = true; return; }
+            if (!source||!medium||!campaign||!name) { output.innerHTML = '<span class="output-placeholder">Please fill in all required fields...</span>'; output.className = 'output-box'; updateStatus(status,'waiting','Missing fields'); copyBtn.disabled = true; return; }
+            const params = [`utm_source=${source.toLowerCase()}`,`utm_medium=${medium.toLowerCase()}`,`utm_campaign=${campaign}`];
+            if (content) params.push(`utm_content=${content.toLowerCase()}`);
+            if (program) params.push(`utm_program=${program.toLowerCase()}`);
+            const fullUrl = `${url}?${params.join('&')}`;
+            output.textContent = fullUrl; output.className = 'output-box has-url'; updateStatus(status,'success','Ready to copy'); copyBtn.disabled = false;
+            saveRecord({ type:'Marketing', name, url, fullUrl, source:source.toLowerCase(), medium:medium.toLowerCase(), campaign, content:content.toLowerCase(), program:program.toLowerCase() });
+        }
+
+        Object.values(els).forEach(e => { e.addEventListener('input', generate); e.addEventListener('change', generate); });
+        copyBtn.addEventListener('click', () => { navigator.clipboard.writeText(output.textContent).then(() => { showToast('URL copied!'); copyBtnReset(copyBtn); }); });
+        clearBtn.addEventListener('click', () => { Object.values(els).forEach(e => e.value = ''); generate(); });
+    })();
+
+    // ==================== ORGANIC GENERATOR ====================
+    (function() {
+        const els = { postname: document.getElementById('org-postname'), content: document.getElementById('org-content'), program: document.getElementById('org-program'), name: document.getElementById('org-name'), url: document.getElementById('org-url') };
+        const output = document.getElementById('org-output'), status = document.getElementById('org-status'), copyBtn = document.getElementById('org-copy'), clearBtn = document.getElementById('org-clear');
+
+        function generate() {
+            const url = els.url.value.trim(), postname = els.postname.value.trim(), content = els.content.value, program = els.program.value, name = els.name.value;
+            if (!url) { output.innerHTML = '<span class="output-placeholder">Your tracking URL will appear here...</span>'; output.className = 'output-box'; updateStatus(status,'waiting','Waiting for input'); copyBtn.disabled = true; return; }
+            const vc = validateUrl(url);
+            if (!vc.valid && vc.error) { output.textContent = vc.error; output.className = 'output-box has-error'; updateStatus(status,'error','Invalid URL'); copyBtn.disabled = true; return; }
+            if (hasSpaces(postname)) { output.textContent = 'ERROR: POST NAME CONTAINS SPACES. USE DASHES'; output.className = 'output-box has-error'; updateStatus(status,'error','Invalid post name'); copyBtn.disabled = true; return; }
+            if (!postname||!content||!name) { output.innerHTML = '<span class="output-placeholder">Please fill in all required fields...</span>'; output.className = 'output-box'; updateStatus(status,'waiting','Missing fields'); copyBtn.disabled = true; return; }
+            const params = [`utm_campaign=${postname.toLowerCase()}`,`utm_content=${content.toLowerCase()}`];
+            if (program) params.push(`utm_program=${program.toLowerCase()}`);
+            const fullUrl = `${url}?${params.join('&')}`;
+            output.textContent = fullUrl; output.className = 'output-box has-url'; updateStatus(status,'success','Ready to copy'); copyBtn.disabled = false;
+            saveRecord({ type:'Organic', name, url, fullUrl, source:'organic_social', medium:'social', campaign:postname.toLowerCase(), content:content.toLowerCase(), program:program.toLowerCase() });
+        }
+
+        Object.values(els).forEach(e => { e.addEventListener('input', generate); e.addEventListener('change', generate); });
+        copyBtn.addEventListener('click', () => { navigator.clipboard.writeText(output.textContent).then(() => { showToast('URL copied!'); copyBtnReset(copyBtn); }); });
+        clearBtn.addEventListener('click', () => { Object.values(els).forEach(e => e.value = ''); generate(); });
+    })();
+
+    // ==================== BULK GENERATOR ====================
+    (function() {
+        const PROGRAMS = [{"value": "at-ms", "label": "at-ms (Athletic Training)"}, {"value": "audio-aud", "label": "audio-aud (Audiology)"}, {"value": "cmhc-ms", "label": "cmhc-ms (Clinical Mental Health Counseling)"}, {"value": "csd-ba", "label": "csd-ba (Communication Science BA)"}, {"value": "csd-phd", "label": "csd-phd (Communication Science PhD)"}, {"value": "dc", "label": "dc (Doctor of Chiropractic)"}, {"value": "dmsc", "label": "dmsc (Doctor of Medical Science)"}, {"value": "dn", "label": "dn (Dietitian Nutritionist)"}, {"value": "dpt", "label": "dpt (Doctor of Physical Therapy)"}, {"value": "dpt-phd", "label": "dpt-phd (DPT-Bioengineering)"}, {"value": "em-bs", "label": "em-bs (Emergency Medicine - Junior Entry)"}, {"value": "em-bs-h", "label": "em-bs-h (Emergency Medicine - Senior Entry)"}, {"value": "hi-bs", "label": "hi-bs (Health Informatics BS)"}, {"value": "hi-ms", "label": "hi-ms (Health Informatics MS)"}, {"value": "mrt", "label": "mrt (Master of Rehabilitation Technology)"}, {"value": "mspt", "label": "mspt (Master of Science in PT)"}, {"value": "ns-bs", "label": "ns-bs (Nutrition Science)"}, {"value": "ot-cscd", "label": "ot-cscd (Doctor of Clinical Science in OT)"}, {"value": "otd", "label": "otd (Doctor of Occupational Therapy)"}, {"value": "ot-ms", "label": "ot-ms (Master of Science in OT)"}, {"value": "pa-ms-hybrid", "label": "pa-ms-hybrid (PAS Hybrid)"}, {"value": "pa-ms-oncampus", "label": "pa-ms-oncampus (PAS On-Campus)"}, {"value": "po-ms", "label": "po-ms (Prosthetics and Orthotics)"}, {"value": "rs-bs", "label": "rs-bs (Rehab Science BS)"}, {"value": "rs-phd", "label": "rs-phd (Rehab Science PhD)"}, {"value": "slp", "label": "slp (Speech Language Pathology)"}, {"value": "ss-ms", "label": "ss-ms (Sports Science)"}];
+        const container = document.getElementById('bulk-rows-container');
+        const addBtn = document.getElementById('bulk-add-row');
+        const countLabel = document.getElementById('bulk-row-count');
+        const generateBtn = document.getElementById('bulk-generate');
+        const copyAllBtn = document.getElementById('bulk-copy-all');
+        const clearBtn = document.getElementById('bulk-clear');
+        const outputEl = document.getElementById('bulk-output');
+        let rowCount = 0;
+        let generatedUrls = [];
+
+        function createRow() {
+            if (rowCount >= 10) { showToast('Maximum 10 rows'); return; }
+            rowCount++;
+            const div = document.createElement('div');
+            div.className = 'bulk-row';
+            div.dataset.row = rowCount;
+            const programOpts = PROGRAMS.map(p => `<option value="${p.value}">${p.label}</option>`).join('');
+            div.innerHTML = `
+                <div class="bulk-row-header">
+                    <span class="bulk-row-label"><span class="bulk-row-num">${rowCount}</span> URL #${rowCount}</span>
+                    ${rowCount > 2 ? '<button class="bulk-row-remove" title="Remove row"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>' : ''}
+                </div>
+                <div class="bulk-row-fields">
+                    <div class="full-width">
+                        <label class="form-label">Destination URL <span class="required-badge">*</span></label>
+                        <input type="url" class="form-input" data-field="url" placeholder="https://www.shrs.pitt.edu/..." />
+                    </div>
+                    <div>
+                        <label class="form-label">Campaign Name <span class="required-badge">*</span> <span class="form-hint">(no spaces)</span></label>
+                        <input type="text" class="form-input" data-field="campaign" placeholder="e.g., MRT-TOM-2026" />
+                    </div>
+                    <div>
+                        <label class="form-label">Content <span class="form-hint">(optional)</span></label>
+                        <input type="text" class="form-input" data-field="content" placeholder="e.g., link, button" />
+                    </div>
+                    <div>
+                        <label class="form-label">Program <span class="form-hint">(optional)</span></label>
+                        <select class="form-select" data-field="program"><option value="">Select...</option>${programOpts}</select>
+                    </div>
+                </div>`;
+            container.appendChild(div);
+            updateRowCount();
+
+            const removeBtn = div.querySelector('.bulk-row-remove');
+            if (removeBtn) removeBtn.addEventListener('click', () => { div.remove(); rowCount--; renumber(); updateRowCount(); });
+        }
+
+        function renumber() {
+            const rows = container.querySelectorAll('.bulk-row');
+            rows.forEach((r, i) => {
+                const num = i + 1;
+                r.dataset.row = num;
+                r.querySelector('.bulk-row-num').textContent = num;
+                r.querySelector('.bulk-row-label').innerHTML = `<span class="bulk-row-num">${num}</span> URL #${num}`;
+            });
+        }
+
+        function updateRowCount() {
+            countLabel.textContent = `${rowCount} of 10 rows`;
+            addBtn.disabled = rowCount >= 10;
+        }
+
+        // Initialize with 2 rows
+        createRow(); createRow();
+
+        addBtn.addEventListener('click', createRow);
+
+        generateBtn.addEventListener('click', () => {
+            const source = document.getElementById('bulk-source').value;
+            const medium = document.getElementById('bulk-medium').value;
+            const name = document.getElementById('bulk-name').value;
+            if (!source || !medium || !name) { showToast('Please fill in Source, Medium, and Name'); return; }
+
+            generatedUrls = [];
+            const rows = container.querySelectorAll('.bulk-row');
+            let htmlOut = '';
+
+            rows.forEach((row, i) => {
+                const url = row.querySelector('[data-field="url"]').value.trim();
+                const campaign = row.querySelector('[data-field="campaign"]').value.trim();
+                const content = row.querySelector('[data-field="content"]').value.trim();
+                const program = row.querySelector('[data-field="program"]').value;
+                const num = i + 1;
+
+                if (!url || !campaign) {
+                    htmlOut += `<div class="bulk-output-item has-error"><span class="bulk-item-num">${num}</span><span>Row ${num}: Missing URL or Campaign Name</span></div>`;
+                    return;
+                }
+                const vc = validateUrl(url);
+                if (!vc.valid) {
+                    htmlOut += `<div class="bulk-output-item has-error"><span class="bulk-item-num">${num}</span><span>Row ${num}: ${vc.error}</span></div>`;
+                    return;
+                }
+                if (hasSpaces(campaign)) {
+                    htmlOut += `<div class="bulk-output-item has-error"><span class="bulk-item-num">${num}</span><span>Row ${num}: Campaign has spaces</span></div>`;
+                    return;
+                }
+
+                const params = [`utm_source=${source.toLowerCase()}`,`utm_medium=${medium.toLowerCase()}`,`utm_campaign=${campaign}`];
+                if (content) params.push(`utm_content=${content.toLowerCase()}`);
+                if (program) params.push(`utm_program=${program.toLowerCase()}`);
+                const fullUrl = `${url}?${params.join('&')}`;
+                generatedUrls.push(fullUrl);
+                htmlOut += `<div class="bulk-output-item"><span class="bulk-item-num">${num}</span><span>${fullUrl}</span></div>`;
+
+                saveRecord({ type:'Bulk', name, url, fullUrl, source:source.toLowerCase(), medium:medium.toLowerCase(), campaign, content:content.toLowerCase(), program:program.toLowerCase() });
+            });
+
+            outputEl.innerHTML = htmlOut || '<div class="output-box"><span class="output-placeholder">No valid URLs generated.</span></div>';
+            copyAllBtn.disabled = generatedUrls.length === 0;
+            if (generatedUrls.length) showToast(`Generated ${generatedUrls.length} URLs`);
+        });
+
+        copyAllBtn.addEventListener('click', () => {
+            if (!generatedUrls.length) return;
+            navigator.clipboard.writeText(generatedUrls.join('\n')).then(() => {
+                showToast(`Copied ${generatedUrls.length} URLs!`);
+                copyAllBtn.classList.add('copied');
+                copyAllBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg> Copied!';
+                setTimeout(() => {
+                    copyAllBtn.classList.remove('copied');
+                    copyAllBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg> Copy All URLs';
+                }, 2000);
+            });
+        });
+
+        clearBtn.addEventListener('click', () => {
+            container.innerHTML = '';
+            rowCount = 0;
+            generatedUrls = [];
+            createRow(); createRow();
+            outputEl.innerHTML = '<div class="output-box"><span class="output-placeholder">Fill in the shared fields and URL rows, then click Generate All...</span></div>';
+            copyAllBtn.disabled = true;
+            document.getElementById('bulk-source').value = '';
+            document.getElementById('bulk-medium').value = '';
+            document.getElementById('bulk-name').value = '';
+        });
+    })();
+
+    // ==================== HISTORY & EXPORT ====================
+    document.getElementById('export-csv-header').addEventListener('click', exportCSV);
+    document.getElementById('history-export').addEventListener('click', exportCSV);
+    document.getElementById('history-clear').addEventListener('click', () => {
+        if (confirm('Clear all history? This cannot be undone.')) {
+            localStorage.removeItem(STORAGE_KEY);
+            updateRecordCounts();
+            renderHistory();
+            showToast('History cleared');
+        }
+    });
+
+    // Init
+    updateRecordCounts();
+    renderHistory();
+    </script>
+</body>
+</html>
